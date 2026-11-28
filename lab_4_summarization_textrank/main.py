@@ -600,7 +600,7 @@ class TextGraph:
         index1 = self._vertices.index(vertex1)
         index2 = self._vertices.index(vertex2)
 
-        return self._matrix[index1][index2]
+        return float(self._matrix[index1][index2])
 
     def get_top_n_sentences(self, n: int) -> tuple[Sentence, ...]:
         """
@@ -643,6 +643,11 @@ class NaiveSummarizer:
         Args:
             graph (TextGraph): Built graph of encoded sentences.
         """
+        if not isinstance(graph, TextGraph):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        self._graph = graph
+
 
     def __str__(self) -> str:
         """
@@ -651,6 +656,8 @@ class NaiveSummarizer:
         Returns:
             str: String representation of the summarizer.
         """
+        return f"NaiveSummarizer(graph={self._graph})"
+
 
     def _get_top_n_sentences(self, n: int) -> tuple[Sentence, ...]:
         """
@@ -662,6 +669,14 @@ class NaiveSummarizer:
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
+        if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+            raise IncorrectArgumentError("Incorrect input value")
+
+        vertices = self._graph.get_vertices()
+
+        sorted_vertices = sorted(vertices, key=lambda vertex: self._graph.calculate_inout_score(vertex), reverse=True)
+
+        return tuple(sorted_vertices[:n])
 
     def summarize(self, n_sentences: int) -> str:
         """
@@ -673,6 +688,21 @@ class NaiveSummarizer:
         Returns:
             str: Selected sentences in source order.
         """
+        if (
+            not isinstance(n_sentences, int)
+            or isinstance(n_sentences, bool)
+            or n_sentences < 0
+        ):
+            raise IncorrectArgumentError("Incorrect input value")
+
+        top_sentences = self._get_top_n_sentences(n_sentences)
+
+        sorted_sentences = sorted(top_sentences, key=lambda sentence: sentence.get_position())
+
+        return " ".join(
+            sentence.get_text()
+            for sentence in sorted_sentences
+        )
 
 
 class TextRankSummarizer(NaiveSummarizer):
