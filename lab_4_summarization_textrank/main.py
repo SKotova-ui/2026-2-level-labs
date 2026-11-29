@@ -202,6 +202,7 @@ class SentencePreprocessor:
         self._stop_words = tuple(stop_words)
         self._punctuation = tuple(punctuation)
 
+
     def __str__(self) -> str:
         """
         Returns a string representation of the preprocessor.
@@ -214,6 +215,7 @@ class SentencePreprocessor:
             f"stop_words={self._stop_words}, "
             f"punctuation={self._punctuation})"
         )
+
 
     def _clean_and_tokenize(self, text: str) -> tuple[str, ...]:
         """
@@ -233,6 +235,7 @@ class SentencePreprocessor:
 
         return tuple(text.lower().split())
 
+
     def _preprocess_sentences(self, sentences: Sequence[Sentence]) -> None:
         """
         Preprocesses a sequence of sentences and stores their token representations.
@@ -241,13 +244,18 @@ class SentencePreprocessor:
             sentences (Sequence[Sentence]): Sequence of sentences to preprocess.
         """
 
-        if not isinstance(sentences, Sequence) or isinstance(sentences, str):
+        if (
+            not isinstance(sentences, Sequence)
+            or isinstance(sentences, str)
+            or not all(isinstance(sentence, Sentence) for sentence in sentences)
+        ):
             raise IncorrectArgumentError("Incorrect input value")
 
         for sentence in sentences:
             tokens = self._clean_and_tokenize(sentence.get_text())
             tokens = self._remove_stop_words(tokens)
             sentence.set_preprocessed(tokens)
+
 
     def _remove_stop_words(self, tokens: Sequence[str]) -> tuple[str, ...]:
         """
@@ -266,6 +274,7 @@ class SentencePreprocessor:
             token for token in tokens
             if token not in self._stop_words
         )
+
 
     def _split_by_sentence(self, text: str) -> tuple[Sentence, ...]:
         """
@@ -315,6 +324,7 @@ class SentencePreprocessor:
         sentences = self._split_by_sentence(text)
         self._preprocess_sentences(sentences)
         return sentences
+
 
     def preprocess_text(self, text: str) -> tuple[str, ...]:
         """
@@ -475,10 +485,7 @@ class TextGraph:
         Returns:
             str: Description of the graph.
         """
-        return (
-            f"TextGraph(vertices={len(self._vertices)}, "
-            f"matrix={self._matrix})"
-        )
+        return f"TextGraph(vertices={len(self._vertices)})"
 
 
     def _add_edge(self, vertex1: Sentence, vertex2: Sentence) -> None:
@@ -534,6 +541,7 @@ class TextGraph:
         if (
             not isinstance(sentences, Sequence)
             or isinstance(sentences, str)
+            or not sentences
             or not all(isinstance(s, Sentence) for s in sentences)
         ):
             raise IncorrectArgumentError("Incorrect input value")
