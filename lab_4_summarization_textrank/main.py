@@ -552,12 +552,9 @@ class TextGraph:
         for sentence in sentences:
             self._add_vertex(sentence)
 
-        for i in range(len(self._vertices)):
-            for j in range(i + 1, len(self._vertices)):
-                self._add_edge(
-                    self._vertices[i],
-                    self._vertices[j]
-                )
+        for i, vertex_i in enumerate(self._vertices):
+            for vertex_j in self._vertices[i + 1:]:
+                self._add_edge(vertex_i, vertex_j)
 
 
     def calculate_inout_score(self, vertex: Sentence) -> int:
