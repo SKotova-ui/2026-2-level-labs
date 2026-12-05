@@ -681,12 +681,8 @@ class NaiveSummarizer:
             raise IncorrectArgumentError("Incorrect input value")
 
         vertices = self._graph.get_vertices()
-
-        sorted_vertices = sorted(
-            vertices,
-            key=get_score,
-            reverse=True
-        )
+        score = self._graph.calculate_inout_score
+        sorted_vertices = sorted(vertices, key=score, reverse=True)
 
         return tuple(sorted_vertices[:n])
 
