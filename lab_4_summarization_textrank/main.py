@@ -674,7 +674,7 @@ class NaiveSummarizer:
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
-        if not isinstance(n, int) or isinstance(n, bool) or n < 0:
+        if not isinstance(n, int) or n <= 0:
             raise IncorrectArgumentError("Incorrect input value")
 
         vertices = self._graph.get_vertices()
@@ -696,7 +696,7 @@ class NaiveSummarizer:
         if (
             not isinstance(n_sentences, int)
             or isinstance(n_sentences, bool)
-            or n_sentences < 0
+            or n_sentences <= 0
         ):
             raise IncorrectArgumentError("Incorrect input value")
 
@@ -704,10 +704,7 @@ class NaiveSummarizer:
 
         sorted_sentences = sorted(top_sentences, key=lambda sentence: sentence.get_position())
 
-        return " ".join(
-            sentence.get_text()
-            for sentence in sorted_sentences
-        )
+        return '\n'.join(sentence.get_text() for sentence in sorted_sentences)
 
 
 class TextRankSummarizer(NaiveSummarizer):
