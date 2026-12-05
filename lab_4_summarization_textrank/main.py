@@ -92,7 +92,7 @@ class Sentence:
         Returns:
             str: String representation of the sentence.
         """
-        return self._text
+        return f"Sentence(text='{self._text}', position={self._position})"
 
     def get_encoded(self) -> EncodedSentence:
         """
@@ -211,9 +211,8 @@ class SentencePreprocessor:
             str: String representation of the preprocessor.
         """
         return (
-            f"SentencePreprocessor("
-            f"stop_words={self._stop_words}, "
-            f"punctuation={self._punctuation})"
+            f'SentencePreprocessor(stop_words={len(self._stop_words)}, '
+            f'punctuation={len(self._punctuation)})'
         )
 
 
@@ -267,8 +266,11 @@ class SentencePreprocessor:
         Returns:
             tuple[str, ...]: Sequence of tokens without stop words.
         """
-        if not isinstance(tokens, Sequence) or isinstance(tokens, str):
-            raise IncorrectArgumentError("Incorrect input value")
+        if not(
+            isinstance(tokens, Sequence)
+            and all(isinstance(token, str) for token in tokens)
+        ):
+            raise IncorrectArgumentError("Incorrect input error")
 
         return tuple(
             token for token in tokens
