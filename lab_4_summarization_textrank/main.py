@@ -370,12 +370,7 @@ class SentenceEncoder:
         Returns:
             str: String representation of the encoder.
         """
-        return (
-            f"SentenceEncoder("
-            f"word2id={self._word2id}, "
-            f"id2word={self._id2word}, "
-            f"last={self.last})"
-        )
+        return f'SentenceEncoder(vocabulary_size={len(self._word2id)})'
 
     def _learn_indices(self, tokens: Sequence[str]) -> None:
         """
@@ -498,8 +493,14 @@ class TextGraph:
             vertex1 (Sentence): First vertex.
             vertex2 (Sentence): Second vertex.
         """
-        if vertex1 not in self._vertices or vertex2 not in self._vertices:
-            raise TextGraphError("Vertex not found")
+        if not(isinstance(vertex1, Sentence) and isinstance(vertex2, Sentence)):
+            raise IncorrectArgumentError("Incorrect input value")
+        if vertex1 == vertex2:
+            raise TextGraphError()
+        if vertex1 not in self._vertices:
+            self._add_vertex(vertex1)
+        if vertex2 not in self._vertices:
+            self._add_vertex(vertex2)
 
         index1 = self._vertices.index(vertex1)
         index2 = self._vertices.index(vertex2)
@@ -512,6 +513,7 @@ class TextGraph:
         self._matrix[index1][index2] = similarity
         self._matrix[index2][index1] = similarity
 
+
     def _add_vertex(self, vertex: Sentence) -> None:
         """
         Adds a vertex and extends the matrix without computing similarity scores.
@@ -522,15 +524,11 @@ class TextGraph:
         if not isinstance(vertex, Sentence):
             raise IncorrectArgumentError("Incorrect input value")
 
-        if vertex in self._vertices:
-            raise TextGraphError("Vertex already exists")
-
-        self._vertices.append(vertex)
-
-        for row in self._matrix:
-            row.append(0.0)
-
-        self._matrix.append([0.0] * len(self._vertices))
+        if vertex not in self._vertices:
+            self._vertices.append(vertex)
+            for row in self._matrix:
+                row.append(0.0)
+            self._matrix.append([0.0] * (len(self._matrix) + 1))
 
 
     def build(self, sentences: Sequence[Sentence]) -> None:
@@ -619,20 +617,20 @@ class TextGraph:
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest similarity score sum.
         """
-        if (not isinstance(n, int) or
-            isinstance(n, bool) or
-            n <= 0):
-            raise IncorrectArgumentError('Incorrect input argument')
+        if not(isinstance(n, int) and n > 0):
+            raise IncorrectArgumentError("Incorrect input value")
 
         if not self._vertices:
             raise TextGraphError ("Graph is empty")
 
+        sentences = []
         for i, sentence in enumerate(self._vertices):
-            value_sum ={sentence: sum(self._matrix[i])}
+            value_sum = sum(self._matrix[i])
+            sentences.append((value_sum, sentence))
 
-        top_sentences = sorted(value_sum.items(), key=lambda x: x[1], reverse=True)[:n]
+        top_sentences = sorted(sentences, key=lambda x: x[0], reverse=True)[:n]
 
-        return tuple(sentence for sentence, _ in top_sentences)
+        return tuple(sentence for _, sentence in top_sentences)
 
 
 class NaiveSummarizer:
