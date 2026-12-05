@@ -299,8 +299,8 @@ class SentencePreprocessor:
             current_sentence += text[i]
             i += 1
             if (i + 1) < len(text) and text[i + 1].isupper() and text[i].isspace():
-                    sentences.append(Sentence(current_sentence.strip(), len(sentences)))
-                    current_sentence = ''
+                sentences.append(Sentence(current_sentence.strip(), len(sentences)))
+                current_sentence = ''
 
         if current_sentence:
             sentences.append(Sentence(current_sentence.strip(), len(sentences)))
@@ -682,7 +682,11 @@ class NaiveSummarizer:
 
         vertices = self._graph.get_vertices()
 
-        sorted_vertices = sorted(vertices, key=lambda vertex: self._graph.calculate_inout_score(vertex), reverse=True)
+        sorted_vertices = sorted(
+            vertices,
+            key=get_score,
+            reverse=True
+        )
 
         return tuple(sorted_vertices[:n])
 
